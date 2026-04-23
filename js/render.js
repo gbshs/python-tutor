@@ -191,15 +191,10 @@ function loadFinal() {
     <div class="unit-tag">FINAL</div>
     <div class="unit-title">탐구 활동 정리</div>
     <div class="unit-divider"></div>
-    <div class="desc"><p>지금까지 배운 파이썬 함수의 4가지 주제를 돌아보며 탐구 활동을 마무리해요. 각 단원의 핵심 내용을 확인하고 구글 폼에 여러분의 생각을 정리해보세요.</p></div>
+    <div class="desc"><p>지금까지 배운 파이썬 함수의 4가지 주제를 돌아보며 탐구 활동을 마무리해요.</p></div>
     <div class="section">
       <div class="section-title">단원별 핵심 정리</div>
       ${explores}
-    </div>
-    <div class="section">
-      <div class="section-title">탐구 활동 제출</div>
-      <div class="desc"><p>위 질문들에 대한 생각을 아래 구글 폼에 정리해서 제출해주세요.</p></div>
-      <a class="btn-form" href="${FORM_URL}" target="_blank">📝 구글 폼으로 제출하기</a>
     </div>
     <div class="complete-wrap">
       <div class="complete-emoji">🎉</div>
