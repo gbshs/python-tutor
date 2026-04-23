@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>파이썬 함수 자습실</title>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="loading">
+  <div class="spinner"></div>
+  <div class="load-text">파이썬 실행 환경 준비 중...</div>
+  <div class="load-sub">Pyodide 로딩 중 (최초 1회, 약 5~15초)</div>
+</div>
+
+<header>
+  <div class="logo">파이썬 함수 자습실 <span>Python Functions</span></div>
+  <div class="header-progress">
+    <span class="progress-label" id="prog-label">0 / 4 단원</span>
+    <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+</header>
+
+<main>
+  <aside id="sidebar"></aside>
+  <div class="content" id="content"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js"></script>
+<script src="js/data.js"></script>
+<script src="js/state.js"></script>
+<script src="js/pyodide.js"></script>
+<script src="js/viz-babylon.js"></script>
+<script src="js/viz-factorial.js"></script>
+<script src="js/viz-fibonacci.js"></script>
+<script src="js/viz-hanoi.js"></script>
+<script src="js/render.js"></script>
+<script src="js/handlers.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>파이썬 함수 자습실</title>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0e14;
+  --surface: #13161f;
+  --surface2: #1a1e2e;
+  --surface3: #202438;
+  --border: #252a3d;
+  --border2: #2e3450;
+  --accent: #5b8dee;
+  --accent2: #8b6fd4;
+  --green: #3ecf8e;
+  --amber: #f0a04b;
+  --red: #e05c5c;
+  --cyan: #4ecdc4;
+  --text: #dde2f0;
+  --text2: #8892b0;
+  --text3: #4a5270;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Noto Sans KR', sans-serif;
+  --serif: 'Nanum Myeongjo', serif;
+  --radius: 10px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── 헤더 ── */
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 1.5rem;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.logo {
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.logo span { color: var(--text3); font-size: 0.78rem; font-family: var(--sans); margin-left: 0.4rem; }
+.header-progress { flex: 1; display: flex; align-items: center; gap: 0.75rem; justify-content: flex-end; }
+.progress-label { font-size: 0.72rem; color: var(--text3); white-space: nowrap; }
+.progress-track { width: 160px; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--cyan)); border-radius: 2px; transition: width 0.5s ease; }
+
+/* ── 레이아웃 ── */
+main { display: flex; flex: 1; overflow: hidden; height: calc(100vh - 52px); }
+
+/* ── 사이드바 ── */
+aside {
+  width: 200px;
+  min-width: 200px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 1rem 0;
+}
+.sidebar-label { font-size: 0.62rem; color: var(--text3); padding: 0.75rem 1rem 0.25rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.unit-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.6rem 1rem;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: var(--text2);
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  text-align: left;
+  border-left: 2px solid transparent;
+  transition: all 0.15s;
+  width: 100%;
+}
+.unit-btn:hover { background: var(--surface2); color: var(--text); }
+.unit-btn.active { background: var(--surface2); color: var(--text); border-left-color: var(--accent); }
+.unit-btn.done { color: var(--green); }
+.unit-num {
+  font-size: 0.6rem;
+  font-family: var(--mono);
+  background: var(--border);
+  color: var(--text3);
+  padding: 1px 5px;
+  border-radius: 3px;
+  min-width: 24px;
+  text-align: center;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+.unit-btn.active .unit-num { background: var(--accent); color: #fff; }
+.unit-btn.done .unit-num { background: var(--green); color: #000; }
+
+/* ── 콘텐츠 ── */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 2rem 2.5rem;
+  max-width: 800px;
+}
+
+/* ── 단원 헤더 ── */
+.unit-tag { font-size: 0.68rem; color: var(--accent); font-family: var(--mono); letter-spacing: 0.1em; margin-bottom: 0.4rem; }
+.unit-title { font-family: var(--serif); font-size: 1.7rem; font-weight: 700; margin-bottom: 0.4rem; line-height: 1.3; }
+.unit-divider { height: 1px; background: var(--border); margin: 1.25rem 0; }
+
+/* ── 섹션 ── */
+.section { margin-bottom: 2rem; }
+.section-title {
+  font-size: 0.72rem;
+  font-family: var(--mono);
+  color: var(--accent2);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* ── 설명 텍스트 ── */
+.desc {
+  color: var(--text2);
+  font-size: 0.88rem;
+  line-height: 1.9;
+  margin-bottom: 1rem;
+}
+.desc p + p { margin-top: 0.75rem; }
+.kw { color: var(--accent); font-family: var(--mono); font-size: 0.88em; background: rgba(91,141,238,0.1); padding: 1px 5px; border-radius: 4px; }
+.kw-g { color: var(--green); font-family: var(--mono); font-size: 0.88em; background: rgba(62,207,142,0.1); padding: 1px 5px; border-radius: 4px; }
+.kw-a { color: var(--amber); font-family: var(--mono); font-size: 0.88em; background: rgba(240,160,75,0.1); padding: 1px 5px; border-radius: 4px; }
+.highlight {
+  background: rgba(91,141,238,0.06);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  padding: 0.85rem 1.1rem;
+  margin: 0.75rem 0;
+  font-size: 0.85rem;
+  color: var(--text);
+  line-height: 1.8;
+}
+.highlight.green { border-left-color: var(--green); background: rgba(62,207,142,0.06); }
+.highlight.amber { border-left-color: var(--amber); background: rgba(240,160,75,0.06); }
+
+/* ── 코드 블록 ── */
+.code-wrap {
+  background: #090b10;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin: 0.75rem 0;
+  font-family: var(--mono);
+}
+.code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.45rem 0.9rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.code-lang { font-size: 0.68rem; color: var(--text3); }
+.btn-run-ex {
+  display: flex; align-items: center; gap: 0.35rem;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.72rem;
+  cursor: pointer;
+  font-family: var(--sans);
+  transition: all 0.15s;
+}
+.btn-run-ex:hover { background: #4a7de0; }
+.btn-run-ex:disabled { background: var(--border); color: var(--text3); cursor: not-allowed; }
+pre.code-body {
+  padding: 0.9rem 1rem;
+  font-size: 0.8rem;
+  line-height: 1.75;
+  overflow-x: auto;
+  color: #c8d3f5;
+  white-space: pre;
+}
+.output {
+  border-top: 1px solid var(--border);
+  padding: 0.65rem 1rem;
+  background: #060809;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--green);
+  white-space: pre-wrap;
+  display: none;
+  line-height: 1.6;
+}
+.output.show { display: block; }
+.output.err { color: var(--red); }
+
+/* ── 에디터 ── */
+.editor-wrap {
+  background: #090b10;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin: 0.75rem 0;
+}
+.editor-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0.45rem 0.9rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.editor-fname { font-size: 0.72rem; color: var(--text2); font-family: var(--mono); }
+.editor-btns { display: flex; gap: 0.4rem; }
+.btn-run {
+  background: var(--green); color: #000;
+  border: none; border-radius: 5px;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.75rem; font-weight: 600;
+  cursor: pointer; font-family: var(--sans);
+  transition: all 0.15s;
+}
+.btn-run:hover { background: #2fb87a; }
+.btn-run:disabled { background: var(--border); color: var(--text3); cursor: not-allowed; }
+.btn-reset {
+  background: none; border: 1px solid var(--border);
+  color: var(--text2); border-radius: 5px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.75rem; cursor: pointer;
+  font-family: var(--sans); transition: all 0.15s;
+}
+.btn-reset:hover { border-color: var(--text2); color: var(--text); }
+textarea.editor {
+  width: 100%; background: #090b10;
+  border: none; color: #c8d3f5;
+  font-family: var(--mono); font-size: 0.8rem;
+  line-height: 1.75; padding: 0.9rem 1rem;
+  resize: vertical; min-height: 140px;
+  outline: none; tab-size: 4;
+}
+
+/* ── 문제 설명 ── */
+.problem-box {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-left: 3px solid var(--accent2);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 0.9rem 1.1rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.85rem;
+  line-height: 1.8;
+}
+.problem-box strong { color: var(--accent2); }
+.expected-output {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--text3);
+  white-space: pre;
+}
+
+/* ── 힌트 ── */
+.hint-wrap { margin-top: 1rem; }
+.hint-label { font-size: 0.72rem; color: var(--text3); margin-bottom: 0.4rem; }
+.hint-btns { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.5rem; }
+.btn-hint {
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--amber);
+  border-radius: 5px;
+  padding: 0.28rem 0.7rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+  font-family: var(--sans);
+  transition: all 0.15s;
+}
+.btn-hint:hover { background: rgba(240,160,75,0.08); border-color: var(--amber); }
+.btn-hint:disabled { color: var(--text3); border-color: var(--border); cursor: not-allowed; background: var(--surface2); }
+.hint-box {
+  padding: 0.8rem 1rem;
+  background: rgba(240,160,75,0.05);
+  border: 1px solid rgba(240,160,75,0.15);
+  border-radius: 8px;
+  font-size: 0.83rem;
+  color: #f5d78a;
+  line-height: 1.75;
+  display: none;
+  animation: fadeUp 0.2s ease;
+  margin-bottom: 0.4rem;
+}
+.hint-box.show { display: block; }
+.hint-lv { font-size: 0.67rem; color: var(--amber); font-family: var(--mono); margin-bottom: 0.3rem; }
+.hint-box pre { font-family: var(--mono); font-size: 0.78rem; color: #c8d3f5; white-space: pre-wrap; margin-top: 0.4rem; }
+
+/* ── 탐구 박스 ── */
+.explore-box {
+  background: rgba(139,111,212,0.06);
+  border: 1px solid rgba(139,111,212,0.2);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.25rem;
+  margin: 1rem 0;
+}
+.explore-title { font-size: 0.72rem; color: var(--accent2); font-family: var(--mono); letter-spacing: 0.08em; margin-bottom: 0.5rem; }
+.explore-q { font-size: 0.88rem; color: var(--text); line-height: 1.8; }
+
+/* ── 구글 폼 버튼 ── */
+.btn-form {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  color: #fff; border: none; border-radius: 10px;
+  padding: 0.7rem 1.5rem;
+  font-size: 0.88rem; font-weight: 600;
+  cursor: pointer; font-family: var(--sans);
+  text-decoration: none;
+  box-shadow: 0 4px 16px rgba(139,111,212,0.3);
+  transition: all 0.2s;
+}
+.btn-form:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(139,111,212,0.4); }
+
+/* ── 다음 버튼 ── */
+.btn-next {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: linear-gradient(135deg, var(--accent), var(--cyan));
+  color: #fff; border: none; border-radius: 8px;
+  padding: 0.6rem 1.25rem;
+  font-size: 0.85rem; font-weight: 600;
+  cursor: pointer; font-family: var(--sans);
+  margin-top: 1.5rem;
+  transition: all 0.2s;
+  box-shadow: 0 4px 14px rgba(91,141,238,0.25);
+}
+.btn-next:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(91,141,238,0.35); }
+
+/* ── 완료 화면 ── */
+.complete-wrap { text-align: center; padding: 3rem 1rem; }
+.complete-emoji { font-size: 2.5rem; margin-bottom: 1rem; }
+.complete-title { font-family: var(--serif); font-size: 1.6rem; margin-bottom: 0.75rem; }
+.complete-desc { color: var(--text2); font-size: 0.88rem; line-height: 1.8; margin-bottom: 2rem; }
+
+/* ── 시작 화면 ── */
+.start-wrap { max-width: 560px; margin: 3rem auto; padding: 1rem; }
+.start-emoji { font-size: 2.5rem; margin-bottom: 1rem; }
+.start-title { font-family: var(--serif); font-size: 2rem; margin-bottom: 0.6rem; }
+.start-desc { color: var(--text2); font-size: 0.88rem; line-height: 1.8; margin-bottom: 1.5rem; }
+.start-units { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.75rem; }
+.unit-pill {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 20px; padding: 0.3rem 0.75rem;
+  font-size: 0.75rem; color: var(--text2);
+}
+.btn-start {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #fff; border: none; border-radius: 10px;
+  padding: 0.8rem 2rem; font-size: 0.95rem; font-weight: 600;
+  cursor: pointer; font-family: var(--sans);
+  box-shadow: 0 4px 20px rgba(91,141,238,0.35);
+  transition: all 0.2s;
+}
+.btn-start:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(91,141,238,0.45); }
+
+/* ── 로딩 ── */
+#loading {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  z-index: 999; gap: 1rem;
+}
+.spinner {
+  width: 32px; height: 32px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.load-text { color: var(--text2); font-size: 0.85rem; }
+.load-sub { color: var(--text3); font-size: 0.75rem; }
+
+/* 스크롤바 */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* 바빌로니아 강조 */
+.story-box {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  margin: 1rem 0;
+  position: relative;
+  overflow: hidden;
+}
+.story-box::before {
+  content: '';
+  position: absolute; top: 0; left: 0;
+  width: 100%; height: 3px;
+  background: linear-gradient(90deg, var(--amber), var(--accent2));
+}
+.story-title { font-family: var(--serif); font-size: 1rem; color: var(--amber); margin-bottom: 0.75rem; }
+.story-body { font-size: 0.85rem; color: var(--text2); line-height: 1.9; }
+.story-body p + p { margin-top: 0.65rem; }
+
+/* 표 */
+.simple-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin: 0.75rem 0; }
+.simple-table th { background: var(--surface2); color: var(--text2); padding: 0.5rem 0.75rem; text-align: left; border: 1px solid var(--border); font-weight: 500; }
+.simple-table td { padding: 0.45rem 0.75rem; border: 1px solid var(--border); color: var(--text2); }
+.simple-table tr:hover td { background: var(--surface2); }
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="spinner"></div>
+  <div class="load-text">파이썬 실행 환경 준비 중...</div>
+  <div class="load-sub">Pyodide 로딩 중 (최초 1회, 약 5~15초)</div>
+</div>
+
+<header>
+  <div class="logo">파이썬 함수 자습실 <span>Python Functions</span></div>
+  <div class="header-progress">
+    <span class="progress-label" id="prog-label">0 / 4 단원</span>
+    <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+</header>
+
+<main>
+  <aside id="sidebar"></aside>
+  <div class="content" id="content"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js"></script>
+<script>
+// ═══════════════════════════════════════════
+// 커리큘럼 데이터
+// ═══════════════════════════════════════════
+const UNITS = [
+{
+  id: 1,
+  title: "함수 정의(definition)와 매개변수(parameter)",
+  tag: "UNIT 01",
+  sections: [
+    {
+      type: "desc",
+      title: "01. 불편한 코드",
+      content: `<p>별을 발견할 때마다 삼각형으로 표시하는 프로그램을 만들었어요. 별을 발견하는 순간이 여러 군데 있다 보니 코드가 이렇게 됐습니다.</p>`,
+      code: `# 관측 시작
+print("*")
+print("**")
+print("***")
+print("****")
+print("*****")
+print("오늘의 관측을 시작합니다.")
+
+# 특별한 별 발견!
+print("*")
+print("**")
+print("***")
+print("****")
+print("*****")
+print("새로운 별을 발견했습니다!")
+
+# 관측 종료
+print("*")
+print("**")
+print("***")
+print("****")
+print("*****")
+print("관측을 종료합니다.")`,
+      after: `<div class="highlight amber">💡 삼각형 크기를 바꾸고 싶다면? 세 곳을 모두 찾아서 바꿔야 해요. 100군데라면? 반복문으로는 해결이 안 돼요.</div>`
+    },
+    {
+      type: "desc",
+      title: "02. 함수(function) 등장",
+      content: `<p><span class="kw">함수(function)</span>는 특정 작업을 수행하는 코드 묶음에 이름을 붙인 것입니다. 같은 코드를 여러 번 쓰는 대신, 한 번 정의해두고 필요할 때마다 <strong>호출</strong>해서 쓸 수 있어요.</p>
+<p>파이썬에서 함수는 <span class="kw">def</span> 키워드로 정의합니다. 함수 이름 뒤에 괄호 <span class="kw">()</span>를 붙이면 호출이에요. 함수 내부 코드는 반드시 <span class="kw-g">들여쓰기(4칸)</span>를 해야 합니다.</p>
+<div class="highlight">💡 비유: 함수는 레시피와 같아요. 라면 끓이는 방법을 한 번만 적어두고, 먹고 싶을 때마다 꺼내 쓰는 것처럼요.</div>`,
+      code: `def print_star():
+    print("*")
+    print("**")
+    print("***")
+    print("****")
+    print("*****")
+
+# 함수 호출: 이름 뒤에 () 를 붙임
+print_star()
+print("오늘의 관측을 시작합니다.")
+print_star()
+print("새로운 별을 발견했습니다!")
+print_star()
+print("관측을 종료합니다.")`,
+      after: `<p class="desc">훨씬 간결해졌죠? 그런데 이번엔 별 데이터를 출력하고 싶어요. 별마다 이름, 거리, 밝기가 모두 다른데...</p>
+<div class="code-wrap"><div class="code-head"><span class="code-lang">python</span></div><pre class="code-body">def print_sirius():
+    print("별 이름: 시리우스")
+    print("거리: 8.6 광년")
+
+def print_betelgeuse():
+    print("별 이름: 베텔게우스")
+    print("거리: 700 광년")
+
+# 별이 100개라면 함수도 100개?</pre></div>
+<div class="highlight amber">💡 별마다 함수를 새로 만들어야 한다면... 이건 또 불편하네요.</div>`
+    },
+    {
+      type: "desc",
+      title: "03. 매개변수(parameter)와 인자(argument)",
+      content: `<p>함수를 정의할 때 괄호 안에 쓰는 변수를 <span class="kw">매개변수(parameter)</span>라고 합니다. 함수를 호출할 때 실제로 전달하는 값은 <span class="kw-g">인자(argument)</span>라고 해요.</p>
+<p>비유하자면, 매개변수는 택배 주소란이고 인자는 실제로 적는 주소입니다. 주소란(parameter)은 함수를 만들 때 정해두고, 실제 주소(argument)는 함수를 부를 때마다 다르게 넣는 거예요.</p>
+<div class="highlight">⚠ parameter와 argument를 혼용하는 경우가 많지만, 엄밀히는 다른 개념입니다.</div>`,
+      code: `def print_star(name, distance, magnitude):
+    print(f"별 이름: {name}")
+    print(f"거리: {distance} 광년")
+    print(f"밝기: {magnitude} 등급")
+    print("---")
+
+# 호출할 때 전달하는 값이 인자(argument)
+print_star("시리우스", 8.6, -1.46)
+print_star("베텔게우스", 700, 0.42)
+print_star("안타레스", 550, 0.96)`
+    },
+    {
+      type: "desc",
+      title: "04. 기본값(default value)",
+      content: `<p>매개변수에 <span class="kw">기본값(default value)</span>을 지정하면, 인자를 전달하지 않아도 됩니다. 자주 쓰는 값이 정해져 있을 때 편리해요.</p>
+<p>주의: 기본값이 있는 매개변수는 반드시 기본값이 없는 매개변수 <strong>뒤</strong>에 와야 합니다. 아래처럼 쓰면 오류가 납니다.</p>
+<div class="code-wrap"><div class="code-head"><span class="code-lang">python</span></div><pre class="code-body">def print_star(magnitude="미측정", name):  # ❌ 오류!</pre></div>`,
+      code: `def print_star(name, distance, magnitude="미측정"):
+    print(f"별 이름: {name}")
+    print(f"거리: {distance} 광년")
+    print(f"밝기: {magnitude} 등급")
+    print("---")
+
+print_star("시리우스", 8.6)           # magnitude 생략 → 기본값 사용
+print_star("베텔게우스", 700, 0.42)   # magnitude 직접 전달`
+    },
+    {
+      type: "desc",
+      title: "05. 키워드 인자(keyword argument)",
+      content: `<p>인자를 전달할 때 <span class="kw">매개변수이름=값</span> 형태로 명시하면 순서와 관계없이 전달할 수 있어요. 이를 키워드 인자(keyword argument)라고 합니다.</p>
+<p>매개변수가 많아질수록 순서를 외우기 어려워지는데, 키워드 인자를 쓰면 코드를 읽는 사람도 어떤 값인지 바로 알 수 있어서 가독성이 높아집니다.</p>`,
+      code: `def print_star(name, distance, magnitude="미측정"):
+    print(f"별 이름: {name}")
+    print(f"거리: {distance} 광년")
+    print(f"밝기: {magnitude} 등급")
+
+# 이름으로 지정하면 순서 바꿔도 OK
+print_star(magnitude=-1.46, name="시리우스", distance=8.6)`
+    },
+    {
+      type: "explore",
+      title: "탐구 - 함수의 구조를 파헤쳐보자",
+      q: "아래 코드를 자세히 관찰해보세요. def, 함수 이름, 괄호, 콜론(:), 들여쓰기가 각각 어떤 역할을 할까요? parameter와 argument는 각각 어디에 해당할까요? 세 가지 호출 방식의 차이는 무엇일까요?",
+      code: `def print_star(name, distance, magnitude="미측정"):
+    print(f"별 이름: {name}")
+    print(f"거리: {distance} 광년")
+    print(f"밝기: {magnitude} 등급")
+
+print_star("시리우스", 8.6)
+print_star("베텔게우스", 700, 0.42)
+print_star(magnitude=-1.46, name="시리우스", distance=8.6)`
+    },
+    {
+      type: "practice",
+      title: "실습 - 당북곽의 별 관측 보고서",
+      problems: [
+        {
+          title: "실습 1",
+          desc: `<strong>문제:</strong> 당북곽이 별 관측 보고서를 작성해야 합니다.<br>아래 함수를 완성하세요.<br><br>조건: <code>observer</code>의 기본값은 <code>"당북곽"</code>으로 설정하세요.`,
+          expected: `=== 관측 보고서 ===
+관측자: 당북곽
+별 이름: 시리우스 / 거리: 8.6 광년
+---
+=== 관측 보고서 ===
+관측자: 이북곽
+별 이름: 베텔게우스 / 거리: 700 광년`,
+          starter: `def star_report(name, distance, observer=   ):  # 기본값을 채우세요
+    print(f"=== 관측 보고서 ===")
+    print(f"관측자: {      }")        # 빈칸을 채우세요
+    print(f"별 이름: {name} / 거리: {distance} 광년")
+    print("---")
+
+star_report("시리우스", 8.6)
+star_report("베텔게우스", 700, "이북곽")`,
+          hints: [
+            "기본값은 매개변수 뒤에 =값 으로 지정해요. observer=\"당북곽\" 처럼요.",
+            "print(f\"관측자: {observer}\") 로 관측자를 출력하세요.",
+            `def star_report(name, distance, observer="당북곽"):\n    print(f"=== 관측 보고서 ===")\n    print(f"관측자: {observer}")\n    print(f"별 이름: {name} / 거리: {distance} 광년")\n    print("---")\n\nstar_report("시리우스", 8.6)\nstar_report("베텔게우스", 700, "이북곽")`
+          ]
+        }
+      ]
+    }
+  ]
+},
+
+{
+  id: 2,
+  title: "반환값(return value)",
+  tag: "UNIT 02",
+  sections: [
+    {
+      type: "desc",
+      title: "01. 불편한 코드 - print만 하는 함수의 한계",
+      content: `<p>연주시차(parallax)로 별까지의 거리를 계산하는 함수를 만들었어요. 그런데 문제가 생겼습니다.</p>
+<p>이 함수는 계산 결과를 화면에 출력만 할 뿐, 그 값을 다른 곳에서 쓸 수가 없어요. 광년으로 변환하거나 다른 계산에 활용하고 싶은데 방법이 없죠.</p>
+<p><span class="kw">print()</span>는 화면에 보여주는 것으로 끝입니다. 값을 프로그램 안으로 돌려주지 않아요.</p>`,
+      code: `def star_distance(name, parallax):
+    distance = 1 / parallax  # 연주시차로 거리 계산 (파섹)
+    print(f"{name}까지의 거리: {distance:.2f} 파섹")
+
+star_distance("시리우스", 0.379)
+
+# 이 거리로 광년 변환을 하고 싶다면?
+result = star_distance("시리우스", 0.379)
+print(result * 3.26)  # None * 3.26 → 오류!`,
+      after: `<div class="highlight amber">💡 print()는 화면에 보여주고 끝. 값을 돌려주지 않아요.</div>`
+    },
+    {
+      type: "desc",
+      title: "02. return 등장",
+      content: `<p><span class="kw">return</span>은 함수가 계산한 결과를 호출한 곳으로 돌려보내는 명령입니다.</p>
+<p>비유하자면, print()는 계산 결과를 칠판에 적고 지우는 것이고, return은 그 결과를 종이에 적어서 건네주는 거예요. 건네받은 종이(반환값)로 다음 계산을 이어갈 수 있죠.</p>
+<p>return은 두 가지 역할을 합니다.<br>
+① 값을 호출한 곳으로 <strong>전달</strong><br>
+② return을 만나는 순간 함수 실행 <strong>즉시 종료</strong></p>`,
+      code: `def star_distance(name, parallax):
+    distance = 1 / parallax
+    return distance  # 값을 돌려줌!
+
+# 반환된 값을 변수에 받아서 활용
+dist = star_distance("시리우스", 0.379)
+print(f"파섹: {dist:.2f}")
+print(f"광년: {dist * 3.26:.2f}")`
+    },
+    {
+      type: "explore",
+      title: "탐구 - print vs return",
+      q: "아래 두 함수를 실행해보세요. result1과 result2에 각각 무엇이 담길지 먼저 예측해보고, 실행해서 확인해보세요. print와 return의 차이가 무엇인지 정리해보세요.",
+      code: `def f1(x):
+    print(x * 2)
+
+def f2(x):
+    return x * 2
+
+result1 = f1(5)
+result2 = f2(5)
+
+print("result1:", result1)
+print("result2:", result2)`
+    },
+    {
+      type: "story",
+      title: "📜 4000년 전, 바빌로니아의 서기관",
+      content: `<p>기원전 1800년. 메소포타미아의 한 서기관이 점토판 앞에 앉아 있습니다.</p>
+<p><strong>임무:</strong> 넓이가 2인 정사각형의 한 변의 길이를 구하라. 즉, √2를 구해야 합니다. 계산기도, 파이썬도 없습니다.</p>
+<p><strong>서기관의 아이디어:</strong> "모르면 일단 1로 찍자." 넓이가 2인 정사각형의 변이 1이라면, 반대쪽 변은 2/1 = 2가 되어야 해. 1이랑 2가 너무 차이나니까 진짜 답은 그 사이 어딘가겠지. 평균을 내보자: (1 + 2/1) / 2 = 1.5. 1.5로 다시 해보면: (1.5 + 2/1.5) / 2 = 1.4166... 또 평균내면: (1.4166 + 2/1.4166) / 2 = 1.41421356...</p>`,
+      table: [
+        ["시도", "추측값", "오차"],
+        ["1", "1.0", "오차 0.41421..."],
+        ["2", "1.5", "오차 0.08578..."],
+        ["3", "1.4166...", "오차 0.00242..."],
+        ["4", "1.41421356...", "거의 정확!"]
+      ],
+      after: `<p>실제로 바빌로니아 점토판(YBC 7289)에 √2 = 1.41421296...이 새겨져 있어요. 소수점 아래 5자리까지 정확합니다.</p>
+<p><strong>그리고 4000년 후, 파이썬으로:</strong></p>`,
+      code: `import math
+
+def sqrt_babylon(x, guess=1.0, tol=1e-10):
+    while abs(guess**2 - x) > tol:
+        guess = (guess + x/guess) / 2
+    return guess  # return이 없으면 결과를 쓸 수 없어요!
+
+print(f"√2 = {sqrt_babylon(2):.10f}")
+print(f"√9 = {sqrt_babylon(9)}")
+print(f"√144 = {sqrt_babylon(144)}")
+print(f"검증: math.sqrt(2) = {math.sqrt(2):.10f}")`,
+      codeAfter: `<p class="desc">서기관이 점토판에 반복해서 새기던 그 계산이, 지금 이 코드예요. 그리고 <span class="kw">return</span>이 없었다면? 결과를 밖에서 쓸 수 없었겠죠.</p>`
+    },
+    {
+      type: "practice",
+      title: "실습 - 제갈북곽의 거리 변환기",
+      problems: [
+        {
+          title: "실습 1",
+          desc: `<strong>문제:</strong> 제갈북곽은 관측 데이터가 모두 파섹(parsec) 단위인데, 보고서에는 광년(light-year)으로 써야 해요.<br>
+<code>parsec_to_ly(parsec)</code> 함수를 완성하세요.<br><br>
+조건: 반드시 <code>return</code>을 사용하세요. (print로만 출력하면 변환값을 다른 계산에 쓸 수 없어요.)<br><br>
+공식: <strong>광년 = 파섹 × 3.26</strong>`,
+          expected: `3.26
+8.6024
+326.0`,
+          starter: `def parsec_to_ly(parsec):
+    # 여기를 완성하세요
+    pass
+
+print(parsec_to_ly(1))
+print(parsec_to_ly(2.64))
+print(parsec_to_ly(100))`,
+          hints: [
+            "결과를 출력하는 게 아니라 돌려줘야 해요. return을 써보세요.",
+            "return parsec * 3.26 으로 변환값을 반환하세요.",
+            `def parsec_to_ly(parsec):\n    return parsec * 3.26\n\nprint(parsec_to_ly(1))\nprint(parsec_to_ly(2.64))\nprint(parsec_to_ly(100))`
+          ]
+        },
+        {
+          title: "실습 2",
+          desc: `<strong>문제:</strong> 별의 연주시차를 arcsec 단위로 받아 거리(파섹)와 거리(광년)를 <strong>모두 반환</strong>하는 <code>get_distance(parallax)</code> 함수를 만드세요.<br><br>
+공식: 거리(파섹) = 1 / parallax, 광년 = 파섹 × 3.26`,
+          expected: `시리우스: 2.64 파섹, 8.60 광년
+프록시마: 1.29 파섹, 4.20 광년`,
+          starter: `def get_distance(parallax):
+    # 파섹과 광년을 모두 반환하세요
+    pass
+
+parsec, ly = get_distance(0.379)
+print(f"시리우스: {parsec:.2f} 파섹, {ly:.2f} 광년")
+
+parsec, ly = get_distance(0.773)
+print(f"프록시마: {parsec:.2f} 파섹, {ly:.2f} 광년")`,
+          hints: [
+            "return 뒤에 쉼표로 구분해서 여러 값을 반환할 수 있어요: return 값1, 값2",
+            "parsec = 1 / parallax 로 계산하고, return parsec, parsec * 3.26 으로 반환하세요.",
+            `def get_distance(parallax):\n    parsec = 1 / parallax\n    return parsec, parsec * 3.26\n\nparsec, ly = get_distance(0.379)\nprint(f"시리우스: {parsec:.2f} 파섹, {ly:.2f} 광년")\nparsec, ly = get_distance(0.773)\nprint(f"프록시마: {parsec:.2f} 파섹, {ly:.2f} 광년")`
+          ]
+        }
+      ]
+    }
+  ]
+},
+
+{
+  id: 3,
+  title: "재귀함수(recursive function)",
+  tag: "UNIT 03",
+  sections: [
+    {
+      type: "desc",
+      title: "01. 불편한 코드 - 반복문으로 구현한 바빌로니아",
+      content: `<p>2단원에서 만든 바빌로니아 함수를 다시 볼게요. while로 잘 작동하고 있어요. 그런데 이 함수를 보면 흥미로운 점이 있어요.</p>
+<p>"오차가 클 때 더 나은 추측으로 다시 계산한다"는 구조가 계속 반복되고 있죠. 이걸 다른 방식으로 표현할 수 없을까요?</p>`,
+      code: `def sqrt_babylon(x, guess=1.0, tol=1e-10):
+    while abs(guess**2 - x) > tol:   # 오차가 크면 계속
+        guess = (guess + x/guess) / 2
+    return guess
+
+print(sqrt_babylon(2))`
+    },
+    {
+      type: "desc",
+      title: "02. 재귀(recursion) 등장",
+      content: `<p><span class="kw">재귀함수(recursive function)</span>는 함수가 자기 자신을 호출하는 함수예요.</p>
+<p>비유하자면 마트료시카 인형(러시아 인형)과 같아요. 인형을 열면 더 작은 같은 인형이 나오고, 가장 작은 인형에 도달할 때까지 계속 열어요. 재귀도 문제가 충분히 작아질 때까지 자기 자신을 계속 호출해요.</p>
+<p>아래 코드를 while 버전과 나란히 비교해보세요. <span class="kw-g">while의 조건</span>과 <span class="kw-a">재귀의 탈출 조건</span>이 논리적으로 정확히 반대예요. 같은 문제를 두 가지 방식으로 표현한 거예요.</p>`,
+      code: `# while 버전
+def sqrt_babylon(x, guess=1.0, tol=1e-10):
+    while abs(guess**2 - x) > tol:      # 오차가 크면 계속
+        guess = (guess + x/guess) / 2
+    return guess
+
+# 재귀 버전
+def sqrt_babylon_rec(x, guess=1.0, tol=1e-10):
+    if abs(guess**2 - x) < tol:         # 오차가 작으면 종료
+        return guess
+    new_guess = (guess + x/guess) / 2
+    return sqrt_babylon_rec(x, new_guess, tol)  # 자기 자신 호출
+
+print(sqrt_babylon(2))       # 1.4142135623...
+print(sqrt_babylon_rec(2))   # 1.4142135623... 똑같아요!`
+    },
+    {
+      type: "desc",
+      title: "03. 탈출 조건(base case) - 재귀의 핵심",
+      content: `<p>재귀함수에서 절대 빠지면 안 되는 것이 <span class="kw">탈출 조건(base case)</span>이에요. 탈출 조건은 재귀 호출을 멈추는 조건입니다.</p>
+<p>탈출 조건이 없으면 함수가 자기 자신을 무한히 호출하다가 결국 <span class="kw-a">RecursionError</span>가 발생해요. 파이썬은 재귀 호출 깊이에 제한(기본 1000번)을 두고 있기 때문이에요.</p>
+<p>또 한 가지 중요한 점: 매 재귀 호출마다 문제가 점점 <strong>작아져야</strong> 해요. 그래야 언젠가 탈출 조건에 도달할 수 있거든요.</p>`,
+      code: `# 탈출 조건이 없으면 어떻게 될까?
+def sqrt_broken(x, guess=1.0):
+    new_guess = (guess + x/guess) / 2
+    return sqrt_broken(x, new_guess)  # 탈출 조건 없음!
+
+# sqrt_broken(2)  # ← 실행하면 RecursionError 발생!
+print("탈출 조건이 없으면 RecursionError가 발생합니다.")`
+    },
+    {
+      type: "explore",
+      title: "탐구 - while vs 재귀",
+      q: "while 버전과 재귀 버전을 나란히 보세요. while의 조건(오차가 크면 계속)과 재귀의 탈출 조건(오차가 작으면 종료)은 어떤 관계인가요? 재귀에서 탈출 조건이 없으면 어떤 일이 벌어질까요? 예측해보고 정리해보세요.",
+      code: `# while 버전과 재귀 버전 비교
+def sqrt_while(x, guess=1.0, tol=1e-10):
+    while abs(guess**2 - x) > tol:
+        guess = (guess + x/guess) / 2
+    return guess
+
+def sqrt_rec(x, guess=1.0, tol=1e-10):
+    if abs(guess**2 - x) < tol:
+        return guess
+    return sqrt_rec(x, (guess + x/guess) / 2, tol)
+
+print(sqrt_while(25))
+print(sqrt_rec(25))`
+    },
+    {
+      type: "practice",
+      title: "실습",
+      problems: [
+        {
+          title: "실습 1 - 이북곽의 팩토리얼",
+          desc: `<strong>문제:</strong> 이북곽은 팩토리얼을 계산하는 함수가 필요합니다.<br>
+팩토리얼은 재귀로 표현하기 딱 좋은 문제예요.<br><br>
+n! = n × (n-1)! 이라는 구조 자체가 이미 재귀거든요.<br>
+탈출 조건을 먼저 생각해보세요. 언제 더 이상 쪼갤 수 없을까요?`,
+          expected: `6
+120
+3628800`,
+          starter: `def factorial(n):
+    # 탈출 조건을 먼저 작성하세요
+    
+    # 재귀 호출을 작성하세요
+    pass
+
+print(factorial(3))    # 6
+print(factorial(5))    # 120
+print(factorial(10))   # 3628800`,
+          hints: [
+            "탈출 조건은 n이 0일 때예요. 수학에서 0! = 1로 정의합니다. if n == 0: return 1",
+            "n! = n × (n-1)! 이에요. return n * factorial(n-1) 을 써보세요.",
+            `def factorial(n):\n    if n == 0:\n        return 1\n    return n * factorial(n - 1)\n\nprint(factorial(3))\nprint(factorial(5))\nprint(factorial(10))`
+          ]
+        },
+        {
+          title: "실습 2 - 하노이 탑",
+          desc: `<strong>문제:</strong> 하노이 탑(Tower of Hanoi) 문제를 재귀로 풀어보세요.<br><br>
+규칙: 1) 한 번에 원판 하나만 이동 2) 큰 원판이 작은 원판 위에 올 수 없음<br><br>
+아래 반복문 버전과 재귀 버전을 비교해보세요.`,
+          expected: `원판 1: A → C
+원판 2: A → B
+원판 1: C → B
+원판 3: A → C
+원판 1: B → A
+원판 2: B → C
+원판 1: A → C`,
+          starter: `# 반복문 버전 (복잡!)
+def hanoi_loop(n):
+    pegs = {'A': list(range(n, 0, -1)), 'B': [], 'C': []}
+    total = 2**n - 1
+    if n % 2 == 1:
+        order = ['A','C','B']
+    else:
+        order = ['A','B','C']
+    moves = 0
+    while moves < total:
+        for i in range(3):
+            src = order[i]
+            dst = order[(i+1) % 3]
+            if pegs[src] and (not pegs[dst] or pegs[src][-1] < pegs[dst][-1]):
+                pegs[dst].append(pegs[src].pop())
+                print(f"원판 {pegs[dst][-1]}: {src} → {dst}")
+                moves += 1
+                break
+
+# 재귀 버전 (단 4줄!)
+def hanoi(n, from_peg='A', to_peg='C', aux_peg='B'):
+    # 탈출 조건: 원판이 1개면 바로 이동
+    if n == 1:
+        print(f"원판 1: {from_peg} → {to_peg}")
+        return
+    # 여기를 완성하세요
+    pass
+
+print("=== 재귀 버전 ===")
+hanoi(3)`,
+          hints: [
+            "n개의 원판을 A→C로 옮기려면: ① n-1개를 A→B로 ② n번째를 A→C로 ③ n-1개를 B→C로",
+            "hanoi(n-1, from_peg, aux_peg, to_peg) 로 n-1개를 보조 기둥으로 옮긴 뒤, 가장 큰 원판을 이동하고, 다시 hanoi(n-1, aux_peg, to_peg, from_peg) 로 옮기세요.",
+            `def hanoi(n, from_peg='A', to_peg='C', aux_peg='B'):\n    if n == 1:\n        print(f"원판 1: {from_peg} → {to_peg}")\n        return\n    hanoi(n-1, from_peg, aux_peg, to_peg)\n    print(f"원판 {n}: {from_peg} → {to_peg}")\n    hanoi(n-1, aux_peg, to_peg, from_peg)\n\nprint("=== 재귀 버전 ===")\nhanoi(3)`
+          ]
+        }
+      ]
+    }
+  ]
+},
+
+{
+  id: 4,
+  title: "람다(lambda)와 일급함수(first-class function)",
+  tag: "UNIT 04",
+  sections: [
+    {
+      type: "desc",
+      title: "01. 불편한 코드",
+      content: `<p>별 데이터를 정렬할 때 sort의 key에는 반드시 함수를 넘겨줘야 해요. 그런데 기준이 바뀔 때마다 def로 함수를 새로 만들어야 하죠. 딱 한 번만 쓸 함수인데 이름까지 붙여야 할까요?</p>`,
+      code: `stars = [
+    ("시리우스", 8.6, -1.46),
+    ("베텔게우스", 700, 0.42),
+    ("안타레스", 550, 0.96),
+    ("프록시마", 4.2, 11.13)
+]
+
+def get_distance(star):
+    return star[1]
+
+def get_magnitude(star):
+    return star[2]
+
+def get_name(star):
+    return star[0]
+
+stars.sort(key=get_distance)   # 거리순
+print(stars)`,
+      after: `<div class="highlight amber">💡 get_distance, get_magnitude, get_name... 한 번씩만 쓰는데 일일이 이름을 붙여야 할까요?</div>`
+    },
+    {
+      type: "desc",
+      title: "02. lambda 등장",
+      content: `<p><span class="kw">lambda</span>는 이름 없는 함수를 한 줄로 만드는 방법이에요. 딱 한 번만 쓸 간단한 함수를 만들 때 유용합니다.</p>
+<p>형태: <span class="kw">lambda 매개변수: 표현식</span></p>
+<p>return이 없어도 표현식의 결과가 자동으로 반환돼요. 단, 표현식 하나만 쓸 수 있어서 복잡한 로직에는 적합하지 않아요. 간단한 함수엔 lambda, 복잡한 함수엔 def를 쓰는 게 일반적이에요.</p>`,
+      code: `stars = [
+    ("시리우스", 8.6, -1.46),
+    ("베텔게우스", 700, 0.42),
+    ("안타레스", 550, 0.96),
+    ("프록시마", 4.2, 11.13)
+]
+
+# def 버전
+def get_distance(star):
+    return star[1]
+stars.sort(key=get_distance)
+
+# lambda 버전 - 훨씬 간결!
+stars.sort(key=lambda star: star[1])
+stars.sort(key=lambda star: star[2])  # 밝기순
+stars.sort(key=lambda star: star[0])  # 이름순
+
+print(stars)`
+    },
+    {
+      type: "desc",
+      title: "03. 일급함수(first-class function)",
+      content: `<p>여기서 잠깐, 흥미로운 이야기가 있어요.</p>
+<p>위 코드에서 함수를 변수에 저장하고, 다른 함수의 인자로 전달했어요. 숫자나 문자열처럼요. 이게 당연해 보이지만 사실 모든 언어에서 가능한 건 아니에요.</p>
+<p>프로그래밍에서 어떤 대상이 아무런 제약 없이 자유롭게 사용될 수 있을 때 <span class="kw">"일급 시민(first-class citizen)"</span>이라고 해요. 1960년대 컴퓨터 과학자 Christopher Strachey가 사회학의 신분제 개념을 프로그래밍에 가져온 거예요.</p>
+<p>숫자, 문자열은 당연히 일급 시민이에요. 변수에 저장되고, 인자로 전달되고, 반환값으로 쓰이죠. 그런데 초기 언어들에서 함수는 그냥 호출만 할 수 있었어요. 변수에 저장도 안 되고, 인자로 전달도 안 됐죠. 이등 시민 취급이었던 거예요.</p>
+<p>파이썬은 함수도 숫자나 문자열처럼 완전히 자유롭게 다룰 수 있어요. 함수가 일급 시민인 언어, 즉 <span class="kw-g">일급함수(first-class function)</span>를 지원하는 언어예요.</p>`,
+      code: `# 1. 함수를 변수에 저장
+f = lambda x: x * 2
+print(f(5))  # 10
+
+# 2. 함수를 인자로 전달
+def apply(func, value):
+    return func(value)
+
+print(apply(lambda x: x ** 2, 4))  # 16
+
+# 3. 함수를 반환값으로 사용
+def multiplier(n):
+    return lambda x: x * n  # 함수를 반환!
+
+triple = multiplier(3)
+print(triple(5))   # 15
+print(triple(10))  # 30`
+    },
+    {
+      type: "desc",
+      title: "04. 고차함수(higher-order function) - map, filter",
+      content: `<p>함수를 인자로 받거나 반환하는 함수를 <span class="kw">고차함수(higher-order function)</span>라고 해요. 일급함수가 가능하기 때문에 존재할 수 있는 개념이에요.</p>
+<p><span class="kw-g">map(함수, 리스트)</span>: 리스트의 각 원소에 함수를 적용해요.<br>
+<span class="kw-g">filter(함수, 리스트)</span>: 함수가 True인 원소만 남겨요.</p>
+<p>lambda와 함께 쓰면 코드가 훨씬 간결해져요.</p>`,
+      code: `stars = [
+    ("시리우스", 8.6, -1.46),
+    ("베텔게우스", 700, 0.42),
+    ("안타레스", 550, 0.96),
+    ("프록시마", 4.2, 11.13),
+    ("알타이르", 16.7, 0.77),
+    ("데네브", 2600, 1.25)
+]
+
+# map: 모든 별의 거리를 광년 → 파섹으로 변환
+in_parsec = list(map(lambda s: (s[0], round(s[1]/3.26, 2), s[2]), stars))
+print("파섹:", in_parsec[:2])
+
+# filter: 100 광년 이내 별만
+nearby = list(filter(lambda s: s[1] < 100, stars))
+print("100광년 이내:", nearby)
+
+# 거리순 정렬
+stars.sort(key=lambda s: s[1])
+print("거리순:", [s[0] for s in stars])`
+    },
+    {
+      type: "explore",
+      title: "탐구 - lambda vs def, 일급함수",
+      q: "lambda와 def의 차이가 무엇인가요? 언제 lambda를 쓰고 언제 def를 쓰는 게 좋을까요? 그리고 일급함수가 지원되지 않는다면 map, filter 같은 고차함수는 존재할 수 있을까요? 정리해보세요."
+    },
+    {
+      type: "practice",
+      title: "실습 - 독고북곽의 별 데이터 분석",
+      problems: [
+        {
+          title: "실습 1",
+          desc: `<strong>문제:</strong> 독고북곽이 관측한 별 데이터를 lambda, map, filter를 활용해서 분석하세요.`,
+          expected: `밝은 별(등급 1.0 이하): [('시리우스', 8.6, -1.46), ('베텔게우스', 700, 0.42), ('알타이르', 16.7, 0.77)]
+파섹 변환: [('시리우스', 2.64), ('베텔게우스', 214.72)]
+거리순: ['프록시마', '시리우스', '알타이르', '안타레스', '베텔게우스', '데네브']`,
+          starter: `stars = [
+    ("시리우스", 8.6, -1.46),
+    ("베텔게우스", 700, 0.42),
+    ("안타레스", 550, 0.96),
+    ("프록시마", 4.2, 11.13),
+    ("알타이르", 16.7, 0.77),
+    ("데네브", 2600, 1.25)
+]
+
+# 문제 1: 밝기 등급이 1.0 이하인 별만 필터링 (숫자가 작을수록 밝아요)
+bright = list(filter(                    , stars))
+print("밝은 별(등급 1.0 이하):", bright)
+
+# 문제 2: 처음 두 별의 거리를 광년 → 파섹으로 변환 (이름, 파섹만)
+in_parsec = list(map(                    , stars[:2]))
+print("파섹 변환:", in_parsec)
+
+# 문제 3: 거리순으로 정렬 후 이름만 출력
+stars.sort(key=                    )
+print("거리순:", [s[0] for s in stars])`,
+          hints: [
+            "filter는 lambda s: s[인덱스] 조건 형태로, map은 lambda s: (s[0], round(s[1]/3.26, 2)) 형태로, sort의 key는 lambda s: s[1] 형태로 써보세요.",
+            "밝기는 인덱스 2(s[2] <= 1.0), 거리는 인덱스 1(s[1])이에요.",
+            `bright = list(filter(lambda s: s[2] <= 1.0, stars))\nprint("밝은 별(등급 1.0 이하):", bright)\n\nin_parsec = list(map(lambda s: (s[0], round(s[1]/3.26, 2)), stars[:2]))\nprint("파섹 변환:", in_parsec)\n\nstars.sort(key=lambda s: s[1])\nprint("거리순:", [s[0] for s in stars])`
+          ]
+        }
+      ]
+    }
+  ]
+}
+];
+
+const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfk47IRrCwnhdDQje-dviHOH5KOQRdIQJXXJKVG2eUo0hiXoA/viewform?usp=preview";
+
+// ═══════════════════════════════════════════
+// 상태
+// ═══════════════════════════════════════════
+let pyodide = null;
+let currentUnit = 0;
+const STORAGE_KEY = 'py_tutor_v2';
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { done: {} }; }
+  catch { return { done: {} }; }
+}
+function saveState(s) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch {} }
+let state = loadState();
+
+function markDone(uid) {
+  state.done[uid] = true;
+  saveState(state);
+  updateProgress();
+  buildSidebar();
+}
+
+function updateProgress() {
+  const done = Object.keys(state.done).length;
+  const total = UNITS.length;
+  document.getElementById('prog-label').textContent = `${done} / ${total} 단원`;
+  document.getElementById('prog-fill').style.width = (done / total * 100) + '%';
+}
+
+// ═══════════════════════════════════════════
+// Pyodide
+// ═══════════════════════════════════════════
+async function initPyodide() {
+  try {
+    pyodide = await loadPyodide();
+    document.getElementById('loading').style.display = 'none';
+  } catch(e) {
+    document.querySelector('.load-text').textContent = '로딩 실패. 새로고침해주세요.';
+  }
+}
+
+async function runPy(code, outEl) {
+  if (!pyodide) { outEl.textContent = 'Pyodide 준비 중...'; outEl.classList.add('show'); return; }
+  outEl.classList.remove('err');
+  outEl.classList.add('show');
+  outEl.textContent = '실행 중...';
+  try {
+    pyodide.runPython(`import sys, io\nsys.stdout = io.StringIO()`);
+    pyodide.runPython(code);
+    const out = pyodide.runPython(`sys.stdout.getvalue()`);
+    outEl.textContent = out || '(출력 없음)';
+  } catch(e) {
+    outEl.classList.add('err');
+    outEl.textContent = '오류: ' + e.message;
+  }
+}
+
+// ═══════════════════════════════════════════
+// 렌더링
+// ═══════════════════════════════════════════
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function renderCodeBlock(code, runnable=true, id='') {
+  const btnId = id ? `btn-${id}` : '';
+  const outId = id ? `out-${id}` : '';
+  return `<div class="code-wrap">
+    <div class="code-head">
+      <span class="code-lang">python</span>
+      ${runnable ? `<button class="btn-run-ex" id="${btnId}" onclick="runEx('${id}')">▶ 실행</button>` : ''}
+    </div>
+    <pre class="code-body">${escHtml(code)}</pre>
+    ${runnable ? `<div class="output" id="${outId}"></div>` : ''}
+  </div>`;
+}
+
+function buildSidebar() {
+  const aside = document.getElementById('sidebar');
+  aside.innerHTML = '<div class="sidebar-label">단원</div>';
+  UNITS.forEach((u, i) => {
+    const done = !!state.done[u.id];
+    const btn = document.createElement('button');
+    btn.className = 'unit-btn' + (done ? ' done' : '') + (i === currentUnit ? ' active' : '');
+    btn.innerHTML = `<span class="unit-num">${u.id}</span><span>${u.title}</span>`;
+    btn.onclick = () => loadUnit(i);
+    aside.appendChild(btn);
+  });
+
+  // 마지막: 탐구 활동
+  const finalBtn = document.createElement('button');
+  finalBtn.className = 'unit-btn' + (currentUnit === UNITS.length ? ' active' : '');
+  finalBtn.innerHTML = `<span class="unit-num">★</span><span>탐구 활동 정리</span>`;
+  finalBtn.onclick = () => loadFinal();
+  aside.appendChild(finalBtn);
+}
+
+function loadUnit(idx) {
+  currentUnit = idx;
+  buildSidebar();
+  const u = UNITS[idx];
+  const content = document.getElementById('content');
+
+  let html = `<div class="unit-tag">${u.tag}</div>
+    <div class="unit-title">${u.title}</div>
+    <div class="unit-divider"></div>`;
+
+  u.sections.forEach((sec, si) => {
+    const uid = `u${u.id}s${si}`;
+
+    if (sec.type === 'desc') {
+      html += `<div class="section">
+        <div class="section-title">${sec.title}</div>
+        ${sec.content ? `<div class="desc">${sec.content}</div>` : ''}
+        ${sec.code ? renderCodeBlock(sec.code, true, uid) : ''}
+        ${sec.after ? `<div class="desc" style="margin-top:0.75rem">${sec.after}</div>` : ''}
+      </div>`;
+    }
+
+    else if (sec.type === 'story') {
+      let tableHtml = '';
+      if (sec.table) {
+        tableHtml = `<table class="simple-table">
+          ${sec.table.map((row, ri) => `<tr>${row.map(cell => ri === 0 ? `<th>${cell}</th>` : `<td>${cell}</td>`).join('')}</tr>`).join('')}
+        </table>`;
+      }
+      html += `<div class="section">
+        <div class="section-title">${sec.title}</div>
+        <div class="story-box">
+          <div class="story-body">${sec.content.replace(/\n/g,'')}</div>
+          ${tableHtml}
+          ${sec.after ? `<div class="story-body" style="margin-top:0.75rem">${sec.after}</div>` : ''}
+        </div>
+        ${sec.code ? renderCodeBlock(sec.code, true, uid) : ''}
+        ${sec.codeAfter ? `<div class="desc" style="margin-top:0.75rem">${sec.codeAfter}</div>` : ''}
+      </div>`;
+    }
+
+    else if (sec.type === 'explore') {
+      html += `<div class="section">
+        <div class="section-title">🔬 ${sec.title}</div>
+        <div class="explore-box">
+          <div class="explore-title">EXPLORE</div>
+          <div class="explore-q">${sec.q}</div>
+        </div>
+        ${sec.code ? renderCodeBlock(sec.code, true, uid) : ''}
+      </div>`;
+    }
+
+    else if (sec.type === 'practice') {
+      html += `<div class="section">
+        <div class="section-title">🛠 ${sec.title}</div>`;
+      sec.problems.forEach((prob, pi) => {
+        const pid = `u${u.id}p${pi}`;
+        html += `<div style="margin-bottom:1.5rem">
+          <div style="font-size:0.8rem;color:var(--text3);font-family:var(--mono);margin-bottom:0.5rem">${prob.title}</div>
+          <div class="problem-box">
+            ${prob.desc}
+            <div class="expected-output"># 예상 출력\n${prob.expected}</div>
+          </div>
+          <div class="editor-wrap">
+            <div class="editor-head">
+              <span class="editor-fname">${pid}.py</span>
+              <div class="editor-btns">
+                <button class="btn-reset" onclick="resetEditor('${pid}')">↺ 초기화</button>
+                <button class="btn-run" id="run-${pid}" onclick="runEditor('${pid}')">▶ 실행</button>
+              </div>
+            </div>
+            <textarea class="editor" id="ed-${pid}" spellcheck="false">${escHtml(prob.starter)}</textarea>
+            <div class="output" id="out-${pid}"></div>
+          </div>
+          <div class="hint-wrap">
+            <div class="hint-label">막히면 힌트를 확인하세요 (순서대로)</div>
+            <div class="hint-btns">
+              ${prob.hints.map((h, hi) => `<button class="btn-hint" id="hbtn-${pid}-${hi}" onclick="showHint('${pid}',${hi})">💡 힌트 ${hi+1}</button>`).join('')}
+            </div>
+            ${prob.hints.map((h, hi) => `
+              <div class="hint-box" id="hint-${pid}-${hi}">
+                <div class="hint-lv">힌트 ${hi+1}/${prob.hints.length}${hi===prob.hints.length-1?' · 정답 코드':''}</div>
+                ${hi===prob.hints.length-1 ? `<pre>${escHtml(h)}</pre>` : h}
+              </div>`).join('')}
+          </div>
+        </div>`;
+      });
+      html += `</div>`;
+    }
+  });
+
+  // 다음 단원 버튼
+  if (idx < UNITS.length - 1) {
+    html += `<button class="btn-next" onclick="markDone(${u.id}); loadUnit(${idx+1})">다음 단원: ${UNITS[idx+1].title} →</button>`;
+  } else {
+    html += `<button class="btn-next" onclick="markDone(${u.id}); loadFinal()">탐구 활동 정리 →</button>`;
+  }
+
+  content.innerHTML = html;
+  content.scrollTop = 0;
+
+  // 코드 저장소 초기화
+  window._starters = window._starters || {};
+  u.sections.forEach((sec) => {
+    if (sec.type === 'practice') {
+      sec.problems.forEach((prob, pi) => {
+        const pid = `u${u.id}p${pi}`;
+        window._starters[pid] = prob.starter;
+      });
+    }
+  });
+}
+
+function loadFinal() {
+  currentUnit = UNITS.length;
+  buildSidebar();
+  const content = document.getElementById('content');
+
+  const explores = UNITS.map((u, i) => {
+    const sec = u.sections.find(s => s.type === 'explore');
+    return sec ? `<div style="margin-bottom:1.25rem">
+      <div style="font-size:0.72rem;color:var(--accent);font-family:var(--mono);margin-bottom:0.4rem">${u.tag} · ${u.title}</div>
+      <div class="explore-box"><div class="explore-title">EXPLORE</div><div class="explore-q">${sec.q}</div></div>
+    </div>` : '';
+  }).join('');
+
+  content.innerHTML = `
+    <div class="unit-tag">FINAL</div>
+    <div class="unit-title">탐구 활동 정리</div>
+    <div class="unit-divider"></div>
+    <div class="desc"><p>지금까지 배운 파이썬 함수의 4가지 주제를 돌아보며 탐구 활동을 마무리해요. 각 단원의 탐구 질문들을 다시 읽고 구글 폼에 여러분의 생각을 정리해보세요.</p></div>
+    <div class="section">
+      <div class="section-title">단원별 탐구 질문 모음</div>
+      ${explores}
+    </div>
+    <div class="section">
+      <div class="section-title">탐구 활동 제출</div>
+      <div class="desc"><p>위 질문들에 대한 생각을 아래 구글 폼에 정리해서 제출해주세요.</p></div>
+      <a class="btn-form" href="${FORM_URL}" target="_blank">📝 구글 폼으로 제출하기</a>
+    </div>
+    <div class="complete-wrap">
+      <div class="complete-emoji">🎉</div>
+      <div class="complete-title">파이썬 함수 완주!</div>
+      <div class="complete-desc">함수 정의/매개변수 · return · 재귀 · 람다/일급함수<br>모두 수고했어요!</div>
+    </div>
+  `;
+  content.scrollTop = 0;
+}
+
+// ═══════════════════════════════════════════
+// 이벤트 핸들러
+// ═══════════════════════════════════════════
+const exCodes = {};
+
+window.runEx = async function(id) {
+  const btn = document.getElementById(`btn-${id}`);
+  const out = document.getElementById(`out-${id}`);
+  if (!btn || !out) return;
+
+  // 해당 섹션의 코드 찾기
+  const content = btn.closest('.code-wrap').querySelector('.code-body').textContent;
+  btn.disabled = true; btn.textContent = '실행 중...';
+  await runPy(content, out);
+  btn.disabled = false; btn.textContent = '▶ 다시 실행';
+};
+
+window.runEditor = async function(pid) {
+  const btn = document.getElementById(`run-${pid}`);
+  const out = document.getElementById(`out-${pid}`);
+  const code = document.getElementById(`ed-${pid}`).value;
+  btn.disabled = true; btn.textContent = '실행 중...';
+  await runPy(code, out);
+  btn.disabled = false; btn.textContent = '▶ 실행';
+};
+
+window.resetEditor = function(pid) {
+  const ta = document.getElementById(`ed-${pid}`);
+  if (ta && window._starters && window._starters[pid]) {
+    ta.value = window._starters[pid];
+    const out = document.getElementById(`out-${pid}`);
+    if (out) { out.classList.remove('show', 'err'); }
+  }
+};
+
+window.showHint = function(pid, hi) {
+  for (let i = 0; i <= hi; i++) {
+    const box = document.getElementById(`hint-${pid}-${i}`);
+    const btn = document.getElementById(`hbtn-${pid}-${i}`);
+    if (box) box.classList.add('show');
+    if (btn) btn.disabled = true;
+  }
+};
+
+window.markDone = markDone;
+
+// Tab key in editor
+document.addEventListener('keydown', e => {
+  if (e.key === 'Tab' && e.target.classList.contains('editor')) {
+    e.preventDefault();
+    const ta = e.target;
+    const s = ta.selectionStart;
+    ta.value = ta.value.substring(0, s) + '    ' + ta.value.substring(ta.selectionEnd);
+    ta.selectionStart = ta.selectionEnd = s + 4;
+  }
+});
+
+// ═══════════════════════════════════════════
+// 시작
+// ═══════════════════════════════════════════
+function init() {
+  buildSidebar();
+  loadUnit(0);
+  updateProgress();
+  initPyodide();
+}
+
+init();
+</script>
+</body>
+</html>
