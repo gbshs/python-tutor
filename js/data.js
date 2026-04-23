@@ -116,6 +116,7 @@ print_star(magnitude=-1.46, name="시리우스", distance=8.6)`
       type: "explore",
       title: "탐구 - 함수의 구조를 파헤쳐보자",
       q: "아래 코드를 자세히 관찰해보세요. def, 함수 이름, 괄호, 콜론(:), 들여쓰기가 각각 어떤 역할을 할까요? parameter와 argument는 각각 어디에 해당할까요? 세 가지 호출 방식의 차이는 무엇일까요?",
+      summary: "def·이름·괄호·콜론·들여쓰기가 함수의 5가지 구성 요소. 정의부의 변수는 parameter, 호출부에서 전달하는 값은 argument. 기본값을 지정하면 인수를 생략할 수 있고, 키워드 인수로 순서와 무관하게 값을 전달할 수 있다.",
       code: `def print_star(name, distance, magnitude="미측정"):
     print(f"별 이름: {name}")
     print(f"거리: {distance} 광년")
@@ -201,6 +202,7 @@ print(f"광년: {dist * 3.26:.2f}")`
       type: "explore",
       title: "탐구 - print vs return",
       q: "아래 두 함수를 실행해보세요. result1과 result2에 각각 무엇이 담길지 먼저 예측해보고, 실행해서 확인해보세요. print와 return의 차이가 무엇인지 정리해보세요.",
+      summary: "print는 화면에 출력만 하고 함수는 None을 반환한다. return은 값을 호출부로 돌려줘 변수에 저장하거나 다른 함수에 넘길 수 있다. 함수를 연결해 쓰려면 print가 아닌 return이 필요하다.",
       code: `def f1(x):
     print(x * 2)
 
@@ -351,6 +353,7 @@ print("탈출 조건이 없으면 RecursionError가 발생합니다.")`
       type: "explore",
       title: "탐구 - while vs 재귀",
       q: "while 버전과 재귀 버전을 나란히 보세요. while의 조건(오차가 크면 계속)과 재귀의 탈출 조건(오차가 작으면 종료)은 어떤 관계인가요? 재귀에서 탈출 조건이 없으면 어떤 일이 벌어질까요? 예측해보고 정리해보세요.",
+      summary: "while은 조건이 참인 동안 반복하고, 재귀는 자기 자신을 호출해 문제를 줄여가다 탈출 조건에서 멈춘다. 두 방식은 서로 변환 가능하며, 재귀에서 탈출 조건이 없으면 RecursionError가 발생한다.",
       code: `# while 버전과 재귀 버전 비교
 def sqrt_while(x, guess=1.0, tol=1e-10):
     while abs(guess**2 - x) > tol:
@@ -539,7 +542,8 @@ print("거리순:", [s[0] for s in stars])`
     {
       type: "explore",
       title: "탐구 - lambda vs def, 일급함수",
-      q: "lambda와 def의 차이가 무엇인가요? 언제 lambda를 쓰고 언제 def를 쓰는 게 좋을까요? 그리고 일급함수가 지원되지 않는다면 map, filter 같은 고차함수는 존재할 수 있을까요? 정리해보세요."
+      q: "lambda와 def의 차이가 무엇인가요? 언제 lambda를 쓰고 언제 def를 쓰는 게 좋을까요? 그리고 일급함수가 지원되지 않는다면 map, filter 같은 고차함수는 존재할 수 있을까요? 정리해보세요.",
+      summary: "lambda는 이름 없는 한 줄 함수로 간단한 식에 적합하고, def는 이름이 있어 재사용·디버깅에 유리하다. 파이썬에서 함수는 일급 객체이므로 변수에 담거나 다른 함수에 인수로 넘길 수 있고, 이 덕분에 map·filter 같은 고차함수가 가능하다."
     },
     {
       type: "practice",

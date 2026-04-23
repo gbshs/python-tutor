@@ -183,7 +183,7 @@ function loadFinal() {
     const sec = u.sections.find(s => s.type === 'explore');
     return sec ? `<div style="margin-bottom:1.25rem">
       <div style="font-size:0.72rem;color:var(--accent);font-family:var(--mono);margin-bottom:0.4rem">${u.tag} · ${u.title}</div>
-      <div class="explore-box"><div class="explore-title">EXPLORE</div><div class="explore-q">${sec.q}</div></div>
+      <div class="explore-box"><div class="explore-title">EXPLORE</div><div class="explore-q">${sec.summary}</div></div>
     </div>` : '';
   }).join('');
 
@@ -191,9 +191,9 @@ function loadFinal() {
     <div class="unit-tag">FINAL</div>
     <div class="unit-title">탐구 활동 정리</div>
     <div class="unit-divider"></div>
-    <div class="desc"><p>지금까지 배운 파이썬 함수의 4가지 주제를 돌아보며 탐구 활동을 마무리해요. 각 단원의 탐구 질문들을 다시 읽고 구글 폼에 여러분의 생각을 정리해보세요.</p></div>
+    <div class="desc"><p>지금까지 배운 파이썬 함수의 4가지 주제를 돌아보며 탐구 활동을 마무리해요. 각 단원의 핵심 내용을 확인하고 구글 폼에 여러분의 생각을 정리해보세요.</p></div>
     <div class="section">
-      <div class="section-title">단원별 탐구 질문 모음</div>
+      <div class="section-title">단원별 핵심 정리</div>
       ${explores}
     </div>
     <div class="section">
